@@ -1,3 +1,4 @@
+import { compare } from './compare.mjs'
 import {
   connectRenderer,
   applyEnvironment,
@@ -36,10 +37,19 @@ function paint(progress) {
         : doc.after
   if (graph !== current) {
     root.replaceChildren()
-    if (!graph.relationships.length)
+    const diff =
+      doc.comparisonMode === 'diff'
+        ? compare({
+            before: { extraction: doc.before },
+            after: { extraction: doc.after },
+            comparison: doc.comparison,
+          })
+        : null
+    const diagram = diff?.changes ?? sequence(graph)
+    if (!diagram.messages.length)
       root.textContent = 'No messages in this revision.'
     else {
-      const svg = renderSequence(sequence(graph), { discoverFixes: false })
+      const svg = renderSequence(diagram, { discoverFixes: false })
       root.innerHTML = DOMPurify.sanitize(svg, {
         USE_PROFILES: { svg: true, svgFilters: true },
         FORBID_TAGS: ['style', 'image', 'a', 'use'],
@@ -59,8 +69,8 @@ function paint(progress) {
     }
     current = graph
     client.drawn({
-      items: graph.entities.length + graph.relationships.length,
-      changes: 0,
+      items: diagram.participants.length + diagram.messages.length,
+      changes: diff?.rows.length ?? 0,
     })
   }
   cancel?.()
@@ -84,7 +94,7 @@ const client = connectRenderer(
   },
   {
     capabilities: {
-      comparisonModes: ['side-by-side', 'swipe'],
+      comparisonModes: ['diff', 'side-by-side', 'swipe'],
       changeHighlighting: 'none',
     },
   },

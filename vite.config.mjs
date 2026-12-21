@@ -4,5 +4,5 @@ export default rendererConfig({
   name: 'archify-sequence',
   title: 'Archify sequence',
   handles: [],
-  comparisonModes: ['side-by-side', 'swipe'],
+  comparisonModes: ['diff', 'side-by-side', 'swipe'],
 })

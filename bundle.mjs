@@ -57,6 +57,7 @@ const css = [
   section('    svg {', '    .diagram-container'),
   section('    .c-lane ', '}') + '}',
   section('    .c-grid ', '    /* Arrows */'),
+  section('    .c-change-swatch-added', '    /* Stable semantic exploration'),
   section('    /* Arrows */', '    /* Connector edge-label'),
 ].join('\n')
 const { writeFileSync } = await import('node:fs')

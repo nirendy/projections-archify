@@ -14,11 +14,22 @@ projections show -p heft-sequence --trust --html heft.html
 
 Open `heft.html` locally. Select a participant or message. The scenario follows a successful agent scan with one progress sample. The extractor checks Rust source landmarks, not runtime events; its ordering is authored, not inferred. The poll interval and tree compaction limit come from code. Missing landmarks drop the corresponding messages. No POSIX fallback or error paths are shown.
 
+## Review a change
+
+Use the same extractor on both revisions (including when the base predates this projection). Run the first command from Heft with a trusted definition and the second from this adapter after setup. Substitute absolute paths for the files if switching directories.
+
+```sh
+projections compare "$(git merge-base origin/main HEAD)..HEAD" -p heft-sequence --definition-revision HEAD --trust --output /tmp/comparison.json
+node review.mjs /tmp/comparison.json /tmp/review.html 'Heft · Remote disk scan over SSH'
+```
+
+The self-contained page opens on **Changes**. Click a summary item to locate the arrow or participant; Before and After show the corresponding snapshots. Green +, amber ~ and rose − indicate added, modified and removed. The review uses stable IDs and Projections’ default one-to-one comparison. It does not infer behavior from unmodeled code edits. When the extractor itself is new, unchanged source behavior is not reported as added. Heft publishes this page separately from the default GitHub Next artifact.
+
 ## Reuse
 
 Copy `dist/` including notices to `.github/projections/<id>/renderer/` and set the definition's `renderer` to `{"bundle":".github/projections/<id>/renderer"}`. Provide a graph like [this fixture](examples/heft.json): entities are participants with `label` and `data: {order, type, sublabel}`; relationships are messages with `from`, `to`, and `data: {order, phase, variant, label}`. Use unique integer orders per collection. A dependency graph without message order isn't a sequence.
 
-This uses Archify SVG inside the Projections host, not the full Archify editor. Supports single revisions, side-by-side and swipe endpoints, not inline diff or animated comparison. The official PR renderer uses built-ins; Heft's Verify job exports separate interactive HTML. Projections' strict renderer audit is not clean: Archify uses its own colors, typography, dashed return arrows and SVG paths; selection rings and bottom spacing also need work. Long labels may fail Archify layout checks.
+This uses Archify SVG inside the Projections host, not the full Archify editor. Supports single revisions, inline diff, side-by-side and swipe endpoints, not animated comparison. The official PR renderer uses built-ins; Heft's Verify job exports separate interactive HTML. Projections' strict renderer audit is not clean: Archify uses its own colors, typography, dashed return arrows and SVG paths; selection rings and bottom spacing also need work. Long labels may fail Archify layout checks.
 
 ## Build or update (Node 24)
 
