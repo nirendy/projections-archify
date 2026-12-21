@@ -1,0 +1,41 @@
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+}
+main {
+  background: radial-gradient(
+      circle,
+      var(--canvas-dot) 1.4px,
+      transparent 1.6px
+    )
+    0 0/26px 26px;
+  overflow: auto;
+}
+main svg {
+  min-width: 800px;
+}
+[data-entity-id] {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+main:has([aria-pressed='true']) [data-entity-id][aria-pressed='false'] {
+  opacity: 0.38;
+}
+[data-entity-id]:is(:hover, :focus-visible, [aria-pressed='true']) {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 3px var(--frontend-stroke));
+}
+main {
+  background-color: var(--panel);
+}
+html {
+  scroll-padding-bottom: var(--projections-stage-inset-bottom, 56px);
+}
+body {
+  padding-bottom: var(--projections-stage-inset-bottom, 0px);
+}
+[data-selectable='false'] [data-entity-id] {
+  pointer-events: none;
+  cursor: default;
+}

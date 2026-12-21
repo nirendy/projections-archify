@@ -1,0 +1,301 @@
+{
+  "extraction": {
+    "entities": [
+      {
+        "data": {
+          "order": 2,
+          "sublabel": "JSON over stdio",
+          "type": "backend"
+        },
+        "id": "agent",
+        "kind": "participant",
+        "label": "Agent"
+      },
+      {
+        "data": {
+          "order": 0,
+          "sublabel": "scan session",
+          "type": "frontend"
+        },
+        "id": "app",
+        "kind": "participant",
+        "label": "Heft"
+      },
+      {
+        "data": {
+          "order": 4,
+          "sublabel": "remote host",
+          "type": "database"
+        },
+        "id": "disk",
+        "kind": "participant",
+        "label": "Disk"
+      },
+      {
+        "data": {
+          "order": 1,
+          "sublabel": "heft-remote",
+          "type": "security"
+        },
+        "id": "ssh",
+        "kind": "participant",
+        "label": "SSH client"
+      },
+      {
+        "data": {
+          "order": 5,
+          "sublabel": "shared counters",
+          "type": "messagebus"
+        },
+        "id": "stats",
+        "kind": "participant",
+        "label": "Progress"
+      },
+      {
+        "data": {
+          "order": 3,
+          "sublabel": "worker thread",
+          "type": "backend"
+        },
+        "id": "worker",
+        "kind": "participant",
+        "label": "Scanner"
+      }
+    ],
+    "protocolVersion": 0,
+    "relationships": [
+      {
+        "data": {
+          "label": "ScanComplete · 80,000",
+          "order": 10,
+          "phase": "Result",
+          "variant": "return"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 93
+            },
+            "source": "crates/heft-agent/src/protocol.rs"
+          }
+        ],
+        "from": "agent",
+        "id": "complete",
+        "kind": "message",
+        "to": "ssh"
+      },
+      {
+        "data": {
+          "label": "files + bytes",
+          "order": 5,
+          "phase": "Walk",
+          "variant": "dashed"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 207
+            },
+            "source": "crates/heft-scanner/src/disk.rs"
+          }
+        ],
+        "from": "worker",
+        "id": "count",
+        "kind": "message",
+        "to": "stats"
+      },
+      {
+        "data": {
+          "label": "join tree",
+          "order": 9,
+          "phase": "Result",
+          "variant": "return"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 88
+            },
+            "source": "crates/heft-agent/src/protocol.rs"
+          }
+        ],
+        "from": "worker",
+        "id": "join",
+        "kind": "message",
+        "to": "agent"
+      },
+      {
+        "data": {
+          "label": "on_progress",
+          "order": 8,
+          "phase": "Walk",
+          "variant": "dashed"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 156
+            },
+            "source": "crates/heft-remote/src/ssh.rs"
+          }
+        ],
+        "from": "ssh",
+        "id": "notify",
+        "kind": "message",
+        "to": "app"
+      },
+      {
+        "data": {
+          "label": "poll · 250 ms",
+          "order": 6,
+          "phase": "Walk",
+          "variant": "default"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 73
+            },
+            "source": "crates/heft-agent/src/protocol.rs"
+          }
+        ],
+        "from": "agent",
+        "id": "poll",
+        "kind": "message",
+        "to": "stats"
+      },
+      {
+        "data": {
+          "label": "ScanProgress",
+          "order": 7,
+          "phase": "Walk",
+          "variant": "dashed"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 80
+            },
+            "source": "crates/heft-agent/src/protocol.rs"
+          }
+        ],
+        "from": "agent",
+        "id": "progress",
+        "kind": "message",
+        "to": "ssh"
+      },
+      {
+        "data": {
+          "label": "read_dir",
+          "order": 4,
+          "phase": "Walk",
+          "variant": "default"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 137
+            },
+            "source": "crates/heft-scanner/src/disk.rs"
+          }
+        ],
+        "from": "worker",
+        "id": "read",
+        "kind": "message",
+        "to": "disk"
+      },
+      {
+        "data": {
+          "label": "ScanDisk",
+          "order": 2,
+          "phase": "Request",
+          "variant": "security"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 144
+            },
+            "source": "crates/heft-remote/src/ssh.rs"
+          }
+        ],
+        "from": "ssh",
+        "id": "request",
+        "kind": "message",
+        "to": "agent"
+      },
+      {
+        "data": {
+          "label": "DiskTree",
+          "order": 11,
+          "phase": "Result",
+          "variant": "return"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 160
+            },
+            "source": "crates/heft-remote/src/ssh.rs"
+          }
+        ],
+        "from": "ssh",
+        "id": "return",
+        "kind": "message",
+        "to": "app"
+      },
+      {
+        "data": {
+          "label": "spawn scan",
+          "order": 3,
+          "phase": "Request",
+          "variant": "emphasis"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 69
+            },
+            "source": "crates/heft-agent/src/protocol.rs"
+          }
+        ],
+        "from": "agent",
+        "id": "spawn",
+        "kind": "message",
+        "to": "worker"
+      },
+      {
+        "data": {
+          "label": "scan_disk",
+          "order": 1,
+          "phase": "Request",
+          "variant": "emphasis"
+        },
+        "evidence": [
+          {
+            "kind": "file",
+            "location": {
+              "line": 329
+            },
+            "source": "crates/heft-application/src/scan.rs"
+          }
+        ],
+        "from": "app",
+        "id": "start",
+        "kind": "message",
+        "to": "ssh"
+      }
+    ],
+    "schema": "graph/v0"
+  }
+}

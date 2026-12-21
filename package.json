@@ -1,0 +1,19 @@
+{
+  "name": "projections-archify",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "@githubnext/projections-sdk": "https://github.com/githubnext/projections/releases/download/v0.9.0/githubnext-projections-sdk-0.9.0.tgz",
+    "dompurify": "^3.5.2",
+    "esbuild": "^0.28.2"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8"
+  },
+  "scripts": {
+    "build": "node bundle.mjs && vite build && node notices.mjs",
+    "test": "node --test test.mjs",
+    "setup": "bash setup.sh"
+  }
+}
