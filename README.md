@@ -29,6 +29,8 @@ The self-contained page opens on **Changes**. Click a summary item to locate the
 
 Use `graph-dist/` as a shared renderer bundle for `architecture/v0`, `database/v0`, `dag/v0` and `treemap/v0`. For example, Heft puts it in `.github/projections/heft-boundaries/renderer` once and references that same directory in all eleven graph definitions. The existing extractors and rules stay in place. Keep `dist/` for the ordered sequence schema.
 
+CLI contracts with long options use a compact command reference instead of a hierarchy: choose a command to see its usage, positional arguments in source order, allowed values and defaults. Select an option for extracted source details.
+
 The graph viewer uses Archify’s architecture compiler for jobs and small dependency neighborhoods, and its tree compiler for folders, types, fields, exports and large fan-outs. Use the section selector to switch between owners. The source map is a hierarchy with line counts, not a size-weighted treemap. Reference leaves describe outgoing relationships rather than ownership. Select items to inspect the full extracted data, including old and new values on changed items. **Find a change** jumps to the relevant section.
 
 For a standalone Before / Changes / After page with no browser network access, use the prebuilt graph bundle (no Archify installation needed):

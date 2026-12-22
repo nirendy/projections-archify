@@ -25,6 +25,29 @@ try {
     const f = page.frameLocator('iframe')
     for (const mode of ['changes', 'before', 'after']) {
       await f.locator(`[data-view=${mode}]`).click()
+      if (file.endsWith('heft-cli.html')) {
+        const pick = f.locator('nav select').first()
+        await pick.selectOption({ label: 'heft-agent changes' })
+        const ref = f.locator('.cli')
+        assert.equal(
+          await ref.locator('.usage code').textContent(),
+          'heft-agent changes <from> [<to>] [options]',
+        )
+        assert.equal(await ref.locator('.cli-row').count(), 9)
+        assert.equal(
+          await ref.locator('.cli-row .qualifier').last().textContent(),
+          'default: 15',
+        )
+        assert((await ref.boundingBox()).height < 640)
+        await ref.getByText('--metric', { exact: true }).click()
+        assert.match(await f.locator('pre').textContent(), /growth/)
+        await pick.selectOption({ label: 'heft-agent' })
+        await ref
+          .getByRole('button', { name: 'Open heft-agent changes', exact: true })
+          .click()
+        assert.match(await ref.locator('.usage').textContent(), /changes/)
+        continue
+      }
       const svg = f.locator('main svg').first()
       await svg.waitFor()
       const result = await svg.evaluate((el) => ({

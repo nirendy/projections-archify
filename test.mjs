@@ -162,3 +162,16 @@ for (const [schema, kind, other, link] of [
     assert.equal(before.entities[1].change, undefined)
   })
 }
+
+import { parts } from './cli-view.mjs'
+test('CLI values keep defaults and conditional requirements separate', () => {
+  assert.deepEqual(parts('growth | shrink | all = growth'), [
+    'growth | shrink | all',
+    'default: growth',
+  ])
+  assert.deepEqual(parts('String (required unless --clear)'), [
+    'String',
+    'required unless --clear',
+  ])
+  assert.deepEqual(parts('flag'), ['flag', ''])
+})

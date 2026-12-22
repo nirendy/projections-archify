@@ -1,3 +1,5 @@
+import { commandPages, commandView } from './cli-view.mjs'
+let cli
 import { pages, reviewGraph } from './graph.mjs'
 import {
   connectRenderer,
@@ -80,6 +82,8 @@ function show(view) {
   key = view
   previous = views[view]
   active = pages(previous)
+  cli = commandPages(previous, active)
+  if (cli) active = cli
   nav.replaceChildren()
   panel.replaceChildren()
   info.open = false
@@ -137,34 +141,44 @@ function show(view) {
 }
 const idOf = (el) => el.dataset.nodeId ?? el.dataset.edgeId
 function draw(index) {
+  selected = null
   const page = active[index]
   chosen = page.label
   nav.querySelector('select').value = String(index)
   info.open = false
   caption.textContent = 'Select a node to inspect its data'
   fields.textContent = ''
-  const svg = page.draw()
-  panel.innerHTML = DOMPurify.sanitize(svg, {
-    USE_PROFILES: { svg: true, svgFilters: true },
-    FORBID_TAGS: ['style', 'image', 'a', 'use'],
-  })
-  panel
-    .querySelectorAll('[data-tree-toggle],[data-tree-expand-all]')
-    .forEach((el) => el.remove())
-  for (const item of panel.querySelectorAll('[data-node-id],[data-edge-id]')) {
-    const id = idOf(item)
-    if (!page.items.some((x) => x.id === id)) continue
-    const link = page.edges?.find((e) => e.id === id)
-    item.dataset.entityId = link?.kind === 'contains' ? link.to : id
-    item.setAttribute('tabindex', doc.selectable === false ? '-1' : '0')
-    item.setAttribute('role', 'button')
-  }
-  // Keep narrow or shallow graphs readable without zooming a single card to fill the frame.
-  const drawing = panel.querySelector('svg')
-  if (drawing) {
-    const { width, height } = drawing.viewBox.baseVal
-    const scale = Math.max(1, Math.min(1.6, 580 / height))
-    drawing.style.maxWidth = `${Math.round(width * scale)}px`
+  if (cli) {
+    panel.replaceChildren(
+      commandView(page, active, draw, doc.selectable !== false),
+    )
+    caption.textContent = 'Select an argument or option to inspect its source'
+  } else {
+    const svg = page.draw()
+    panel.innerHTML = DOMPurify.sanitize(svg, {
+      USE_PROFILES: { svg: true, svgFilters: true },
+      FORBID_TAGS: ['style', 'image', 'a', 'use'],
+    })
+    panel
+      .querySelectorAll('[data-tree-toggle],[data-tree-expand-all]')
+      .forEach((el) => el.remove())
+    for (const item of panel.querySelectorAll(
+      '[data-node-id],[data-edge-id]',
+    )) {
+      const id = idOf(item)
+      if (!page.items.some((x) => x.id === id)) continue
+      const link = page.edges?.find((e) => e.id === id)
+      item.dataset.entityId = link?.kind === 'contains' ? link.to : id
+      item.setAttribute('tabindex', doc.selectable === false ? '-1' : '0')
+      item.setAttribute('role', 'button')
+    }
+    // Keep narrow or shallow graphs readable without zooming a single card to fill the frame.
+    const drawing = panel.querySelector('svg')
+    if (drawing) {
+      const { width, height } = drawing.viewBox.baseVal
+      const scale = Math.max(1, Math.min(1.6, 580 / height))
+      drawing.style.maxWidth = `${Math.round(width * scale)}px`
+    }
   }
   panel.scrollTop = 0
   panel.scrollLeft = 0
@@ -175,15 +189,18 @@ function draw(index) {
   })
 }
 function select(id, notify = false) {
-  selected = id
+  const ownerIndex = cli ? active.findIndex((p) => p.owner.id === id) : -1
   const pageIndex = active.findIndex((p) => p.items.some((x) => x.id === id))
   if (
+    ownerIndex < 0 &&
     pageIndex >= 0 &&
     !active[Number(nav.querySelector('select').value)].items.some(
       (x) => x.id === id,
     )
   )
     draw(pageIndex)
+  if (ownerIndex >= 0 && chosen !== active[ownerIndex].label) draw(ownerIndex)
+  selected = id
   const find = (g) =>
     g.entities.find((x) => x.id === id) ??
     g.relationships.find((x) => x.id === id)
