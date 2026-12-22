@@ -1,48 +1,59 @@
+import ts from 'typescript'
+import { fileURLToPath } from 'node:url'
 // Compile just Archify's SVG path. File I/O, CLI repair probes and brand downloads
 // aren't allowed inside a Projections frame; don't emulate Node there.
 import { build } from 'esbuild'
 import { readFileSync as read } from 'node:fs'
 const root = '.cache/archify/archify'
-const locales = JSON.stringify({
-  catalogs: [{ locale: 'en', file: 'en.json' }],
-})
 for (const [name, entry] of Object.entries({
   sequence: `${root}/renderers/sequence/render-sequence.mjs`,
-  graphs: 'graphs.entry.mjs',
+  graphs: 'archify/graphs.entry.mjs',
 }))
   await build({
     entryPoints: [entry],
     bundle: true,
     format: 'esm',
     outfile: `.cache/${name}.js`,
-    define: { 'process.env': '{}', SharedArrayBuffer: 'ArrayBuffer' },
+    define: {
+      'process.env': '{}',
+      'process.argv': '[]',
+      'import.meta.url': JSON.stringify('file:///renderers/shared/module.mjs'),
+      SharedArrayBuffer: 'ArrayBuffer',
+    },
     plugins: [
       {
         name: 'archify-svg',
         setup(b) {
+          b.onLoad({ filter: /render-(tree|sequence)\.mjs$/ }, ({ path }) => {
+            const code = read(path, 'utf8')
+            const source = ts.createSourceFile(
+              path,
+              code,
+              ts.ScriptTarget.Latest,
+            )
+            const entry = source.statements.at(-1)
+            if (
+              !entry ||
+              !ts.isIfStatement(entry) ||
+              !entry.expression.getText(source).startsWith('sameEntry(') ||
+              entry.thenStatement.getText(source).replaceAll(/\s/g, '') !==
+                '{awaitrenderFile();}' ||
+              entry.elseStatement
+            )
+              throw Error(`Unexpected Archify CLI entry in ${path}`)
+            return { contents: code.slice(0, entry.getFullStart()) }
+          })
           b.onResolve(
             {
               filter:
-                /^(node:)|\/(cli|check-render-output|reference-repair|path-semantics|generated-brand-marks)\.mjs$/,
+                /^(node:(fs|path|url|net|async_hooks|crypto|dns\/promises|http|https))$|\/(validator|visual-check-browser|cli|check-render-output|path-semantics|generated-brand-marks)\.mjs$/,
             },
-            (args) => ({ path: args.path + '.cjs', namespace: 'server' }),
-          )
-          b.onLoad({ filter: /.*/, namespace: 'server' }, () => ({
-            contents: `module.exports = { BRAND_MARKS: [],referenceProbe:()=>undefined,referenceSceneSize:()=>Infinity,parentCandidates:()=>()=>[], AsyncLocalStorage:class {getStore(){return this.value} run(value,fn){const prev=this.value;this.value=value;try{return fn()}finally{this.value=prev}}} }`,
-          }))
-          b.onLoad({ filter: /i18n\.mjs$/ }, ({ path }) => ({
-            contents: read(path, 'utf8')
-              .replace(/const LOCALES_DIR = .*;/, '')
-              .replace(
-                /function readLocaleData[\s\S]*?\n}/,
-                `function readLocaleData(file){return file==='manifest.json'?${locales}:${read(root + '/locales/en.json')}}`,
+            () => ({
+              path: fileURLToPath(
+                new URL('./browser-platform.mjs', import.meta.url),
               ),
-          }))
-          b.onLoad({ filter: /render-(sequence|tree)\.mjs$/ }, ({ path }) => ({
-            contents: read(path, 'utf8').split(
-              'export async function renderFile',
-            )[0],
-          }))
+            }),
+          )
         },
       },
     ],
@@ -65,9 +76,8 @@ const css = [
   section('    /* Arrows */', '    /* Connector edge-label'),
 ].join('\n')
 const { writeFileSync } = await import('node:fs')
-writeFileSync('.cache/archify.css', css)
 // Tree styling is generated from a trusted empty template, never from user SVG.
-const { compileTree } = await import('./.cache/graphs.js')
+const { compileTree } = await import('../.cache/graphs.js')
 const tree = compileTree(
   { meta: { title: 'Tree' }, nodes: [{ id: 'root', label: 'Tree' }] },
   { discoverFixes: false },

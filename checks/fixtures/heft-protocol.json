@@ -1,0 +1,114 @@
+{
+  "schema": "architecture/v0",
+  "entities": [
+    {
+      "data": {
+        "signature": "pub const AGENT_VERSION: &str = concat!(\"heft-agent \", env!(\"CARGO_PKG_VERSION\"));",
+        "types": []
+      },
+      "id": "AGENT_VERSION",
+      "kind": "contract",
+      "label": "AGENT_VERSION"
+    },
+    {
+      "data": {
+        "name": "AgentRequest"
+      },
+      "id": "AgentRequest",
+      "kind": "module",
+      "label": "AgentRequest"
+    },
+    {
+      "data": {
+        "fields": {
+          "action": "Action"
+        },
+        "signature": "Execute { action: Action }",
+        "types": ["Action"]
+      },
+      "id": "AgentRequest::Execute",
+      "kind": "request",
+      "label": "Execute"
+    },
+    {
+      "data": {
+        "fields": {
+          "min_size": "u64",
+          "path": "String"
+        },
+        "signature": "FindDupes { path: String, #[serde(default = \"default_min_dupe_size\")] min_size: u64 }",
+        "types": ["String"]
+      },
+      "id": "AgentRequest::FindDupes",
+      "kind": "request",
+      "label": "FindDupes"
+    },
+    {
+      "data": {
+        "signature": "Hello"
+      },
+      "id": "AgentRequest::Hello",
+      "kind": "request",
+      "label": "Hello"
+    },
+    {
+      "data": {
+        "fields": {
+          "include_hidden": "bool",
+          "max_depth": "usize",
+          "path": "String"
+        },
+        "signature": "ScanDisk { path: String, #[serde(default = \"default_max_depth\")] max_depth: usize, #[serde(default = \"default_true\")] include_hidden: bool }",
+        "types": ["String"]
+      },
+      "id": "AgentRequest::ScanDisk",
+      "kind": "request",
+      "label": "ScanDisk"
+    },
+    {
+      "data": {
+        "signature": "Telemetry"
+      },
+      "id": "AgentRequest::Telemetry",
+      "kind": "request",
+      "label": "Telemetry"
+    }
+  ],
+  "relationships": [
+    {
+      "data": {},
+      "from": "AgentRequest",
+      "id": "owns:AgentRequest::Execute",
+      "kind": "contains",
+      "to": "AgentRequest::Execute"
+    },
+    {
+      "data": {},
+      "from": "AgentRequest",
+      "id": "owns:AgentRequest::FindDupes",
+      "kind": "contains",
+      "to": "AgentRequest::FindDupes"
+    },
+    {
+      "data": {},
+      "from": "AgentRequest",
+      "id": "owns:AgentRequest::Hello",
+      "kind": "contains",
+      "to": "AgentRequest::Hello"
+    },
+    {
+      "data": {},
+      "from": "AgentRequest",
+      "id": "owns:AgentRequest::ScanDisk",
+      "kind": "contains",
+      "to": "AgentRequest::ScanDisk"
+    },
+    {
+      "data": {},
+      "from": "AgentRequest",
+      "id": "owns:AgentRequest::Telemetry",
+      "kind": "contains",
+      "to": "AgentRequest::Telemetry"
+    }
+  ]
+}
