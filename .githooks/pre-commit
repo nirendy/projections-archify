@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if ! git diff --quiet || test -n "$(git ls-files --others --exclude-standard)"; then
+  echo 'Verification builds the working tree. Stage or set aside unrelated files first.' >&2
+  exit 1
+fi
+npm run verify

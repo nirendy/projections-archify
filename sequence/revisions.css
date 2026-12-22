@@ -1,0 +1,51 @@
+#revision-bar {
+  margin: 0 0 16px;
+  font: 14px/1.6 system-ui;
+  color: var(--text-muted);
+}
+#revision-bar button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  margin: 3px;
+  cursor: pointer;
+}
+#revision-bar button:is([aria-pressed='true'], :hover) {
+  border-color: var(--frontend-stroke);
+  color: var(--frontend-stroke);
+}
+#revision-summary {
+  margin-top: 8px;
+}
+#revision-summary b {
+  text-transform: capitalize;
+}
+#revision-summary .added {
+  color: var(--backend-stroke);
+}
+#revision-summary .modified {
+  color: var(--cloud-stroke);
+}
+#revision-summary .removed {
+  color: var(--security-stroke);
+}
+#revision-snapshot {
+  overflow: auto;
+  background: var(--panel);
+  border-radius: 16px;
+}
+#revision-snapshot svg {
+  min-width: 780px;
+}
+body[data-snapshot] .diagram-container,
+body[data-snapshot] .toolbar,
+body[data-snapshot] #revision-summary {
+  display: none !important;
+}
+[data-review-focus] {
+  outline: 2px solid var(--frontend-stroke);
+  outline-offset: 5px;
+}

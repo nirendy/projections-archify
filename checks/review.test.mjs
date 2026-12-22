@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { sequence } from './adapter.mjs'
-import { renderSequence } from './.cache/sequence.js'
-import { renderSequence as upstream } from './.cache/archify/archify/renderers/sequence/render-sequence.mjs'
-import fixture from './examples/heft.json' with { type: 'json' }
+import { sequence } from '../sequence/timeline.ts'
+import { renderSequence } from '../.cache/sequence.js'
+import { renderSequence as upstream } from '../.cache/archify/archify/renderers/sequence/render-sequence.mjs'
+import fixture from '../examples/heft.json' with { type: 'json' }
 const graph = fixture.extraction
 test('browser build matches upstream Archify on a source-backed scan', () => {
   const diagram = sequence(graph)
@@ -30,7 +30,7 @@ test('reject ambiguous message order instead of inferring it from IDs', () => {
   )
 })
 
-import { compare } from './compare.mjs'
+import { compare } from '../sequence/timeline.ts'
 const revision = (extraction) => ({ extraction })
 function comparison(head, changes) {
   return compare({
@@ -123,7 +123,9 @@ test('removed participants and their original messages remain visible in Changes
   )
 })
 
-import { pages, reviewGraph } from './graph.mjs'
+import { sections } from '../graph/sections.ts'
+import { drawSection } from '../graph/diagram.ts'
+import { reviewGraph } from '../review/comparison.ts'
 for (const [schema, kind, other, link] of [
   ['dag/v0', 'trigger', 'job', 'triggers'],
   ['architecture/v0', 'request', 'event', 'emits'],
@@ -151,27 +153,17 @@ for (const [schema, kind, other, link] of [
       before: [id],
       after: [],
     }))
-    const views = pages(reviewGraph(before, after, changes))
+    const views = sections(reviewGraph(before, after, changes))
     assert.deepEqual(
       new Set(views.flatMap((v) => v.items.map((x) => x.id))),
       new Set(['a', 'b', 'ab']),
     )
-    const svg = views.find((v) => v.items.some((x) => x.id === 'ab')).draw()
+    const svg = drawSection(
+      views.find((v) => v.items.some((x) => x.id === 'ab')),
+      schema,
+    )
     assert.match(svg, /data-change="removed"/)
     assert.match(svg, /Target/)
     assert.equal(before.entities[1].change, undefined)
   })
 }
-
-import { parts } from './cli-view.mjs'
-test('CLI values keep defaults and conditional requirements separate', () => {
-  assert.deepEqual(parts('growth | shrink | all = growth'), [
-    'growth | shrink | all',
-    'default: growth',
-  ])
-  assert.deepEqual(parts('String (required unless --clear)'), [
-    'String',
-    'required unless --clear',
-  ])
-  assert.deepEqual(parts('flag'), ['flag', ''])
-})

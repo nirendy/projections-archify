@@ -4,17 +4,28 @@
   "type": "module",
   "version": "0.1.0",
   "dependencies": {
-    "@githubnext/projections-sdk": "https://github.com/githubnext/projections/releases/download/v0.9.0/githubnext-projections-sdk-0.9.0.tgz",
-    "dompurify": "^3.5.2",
-    "esbuild": "^0.28.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
+    "oxlint": "^1.50.0",
     "playwright-core": "^1.66.1",
-    "vite": "^7.3.8"
+    "prettier": "^3.6.2",
+    "typescript": "5.9",
+    "vite": "^7.3.8",
+    "esbuild": "^0.28.2",
+    "@githubnext/projections-sdk": "https://github.com/githubnext/projections/releases/download/v0.9.0/githubnext-projections-sdk-0.9.0.tgz",
+    "dompurify": "^3.5.2"
   },
   "scripts": {
-    "build": "node bundle.mjs && vite build && node notices.mjs && vite build --config graph.config.mjs --outDir graph-dist && node notices.mjs graph-dist",
-    "test": "node --test test.mjs",
-    "setup": "bash setup.sh"
+    "build": "node archify/build.mjs && vite build && node archify/notices.mjs && vite build --mode graph --outDir graph-dist && node archify/notices.mjs graph-dist",
+    "test": "node --test checks/review.test.mjs",
+    "setup": "bash setup.sh",
+    "lint": "oxlint --deny-warnings . && prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run lint && npm run typecheck && npm run build && npm test && node checks/artifacts.mjs && git diff --exit-code --stat -- dist graph-dist"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

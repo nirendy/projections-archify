@@ -29,14 +29,15 @@ The self-contained page opens on **Changes**. Click a summary item to locate the
 
 Use `graph-dist/` as a shared renderer bundle for `architecture/v0`, `database/v0`, `dag/v0` and `treemap/v0`. For example, Heft puts it in `.github/projections/heft-boundaries/renderer` once and references that same directory in all eleven graph definitions. The existing extractors and rules stay in place. Keep `dist/` for the ordered sequence schema.
 
-CLI contracts with long options use a compact command reference instead of a hierarchy: choose a command to see its usage, positional arguments in source order, allowed values and defaults. Select an option for extracted source details.
+CLI contracts with explicit command roles use a compact command reference instead of a hierarchy: choose a command to see its usage, positional arguments in source order, allowed values and defaults. Select an option for extracted source details. A `database/v0` command table has `data.role: command`; its columns declare `subcommand`, `option` or `positional`. Arguments carry an `occurrence` tagged as `required`, `optional`, `default`, `flag`, `repeatable` or `unless`. See the [command example](checks/fixtures/heft-cli.json). A table with a dash-prefixed label alone never selects this view.
 
 The graph viewer uses Archify’s architecture compiler for jobs and small dependency neighborhoods, and its tree compiler for folders, types, fields, exports and large fan-outs. Use the section selector to switch between owners. The source map is a hierarchy with line counts, not a size-weighted treemap. Reference leaves describe outgoing relationships rather than ownership. Select items to inspect the full extracted data, including old and new values on changed items. **Find a change** jumps to the relevant section.
 
 For a standalone Before / Changes / After page with no browser network access, use the prebuilt graph bundle (no Archify installation needed):
 
 ```sh
-node graph-review.mjs comparison.json graph.html
+npm ci --omit=dev --ignore-scripts
+node review.mjs comparison.json graph.html
 ```
 
 The input is a saved Projections comparison. Heft uses a separate publisher for GitHub PR artifacts; the official Projections integration still publishes its own built-in views.
@@ -52,11 +53,13 @@ This uses Archify SVG inside the Projections host, not the full Archify editor. 
 ```sh
 npm ci
 npm run setup
-npm run build
-npm test
+git config core.hooksPath .githooks
+CHROME=/path/to/chrome npm run verify
 ```
 
-`setup.sh` fetches a pinned Archify commit. `bundle.mjs` isolates its synchronous SVG paths, excludes Node CLI operations, uses English messages and extracts theme styles. Updating Archify may require adapting these build steps. Tests check SVG parity against the original renderer. Copy the rebuilt `dist/` and `graph-dist/` to consuming projects after reviewing changes.
+Verification runs formatting and lint checks, strict TypeScript, the browser build, behavioral checks and two wrapped-page regressions. Set `CHROME` to the Chrome executable for the hook or install Chromium with `npx playwright-core install chromium`. After intentional source changes, run `npm run build` and stage the updated bundles before verification.
+
+`setup.sh` fetches a pinned Archify commit. `archify/build.mjs` isolates its synchronous SVG paths, excludes Node CLI operations, uses English messages and extracts theme styles. Updating Archify may require adapting these build steps. Tests check SVG parity against the original renderer. Copy the rebuilt `dist/` and `graph-dist/` to consuming projects after reviewing changes.
 
 For the standalone Archify viewer instead of the Projections shell:
 

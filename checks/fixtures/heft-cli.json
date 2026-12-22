@@ -1,0 +1,239 @@
+{
+  "schema": "database/v0",
+  "entities": [
+    {
+      "data": {
+        "role": "command"
+      },
+      "id": "heft-agent",
+      "kind": "table",
+      "label": "heft-agent"
+    },
+    {
+      "data": {
+        "role": "command"
+      },
+      "id": "heft-agent changes",
+      "kind": "table",
+      "label": "heft-agent changes"
+    },
+    {
+      "data": {
+        "occurrence": {
+          "kind": "repeatable"
+        },
+        "role": "option",
+        "type": "String"
+      },
+      "id": "heft-agent changes::--focus",
+      "kind": "column",
+      "label": "--focus"
+    },
+    {
+      "data": {
+        "occurrence": {
+          "kind": "flag"
+        },
+        "role": "option",
+        "type": "flag"
+      },
+      "id": "heft-agent changes::--json",
+      "kind": "column",
+      "label": "--json"
+    },
+    {
+      "data": {
+        "occurrence": {
+          "kind": "optional"
+        },
+        "role": "option",
+        "type": "String"
+      },
+      "id": "heft-agent changes::--lens-route",
+      "kind": "column",
+      "label": "--lens-route"
+    },
+    {
+      "data": {
+        "occurrence": {
+          "kind": "default",
+          "value": "growth"
+        },
+        "role": "option",
+        "type": "growth | shrink | all"
+      },
+      "id": "heft-agent changes::--metric",
+      "kind": "column",
+      "label": "--metric"
+    },
+    {
+      "data": {
+        "occurrence": {
+          "kind": "optional"
+        },
+        "role": "option",
+        "type": "disk | cpu | memory"
+      },
+      "id": "heft-agent changes::--resource",
+      "kind": "column",
+      "label": "--resource"
+    },
+    {
+      "data": {
+        "occurrence": {
+          "kind": "optional"
+        },
+        "role": "option",
+        "type": "PathBuf"
+      },
+      "id": "heft-agent changes::--store-dir",
+      "kind": "column",
+      "label": "--store-dir"
+    },
+    {
+      "data": {
+        "occurrence": {
+          "kind": "default",
+          "value": "15"
+        },
+        "role": "option",
+        "type": "usize"
+      },
+      "id": "heft-agent changes::--top",
+      "kind": "column",
+      "label": "--top"
+    },
+    {
+      "data": {
+        "occurrence": {
+          "kind": "required"
+        },
+        "role": "positional",
+        "type": "String"
+      },
+      "evidence": [
+        {
+          "kind": "file",
+          "location": {
+            "line": 151
+          },
+          "source": "crates/heft-agent/src/cli.rs"
+        }
+      ],
+      "id": "heft-agent changes::<from>",
+      "kind": "column",
+      "label": "<from>"
+    },
+    {
+      "data": {
+        "occurrence": {
+          "kind": "optional"
+        },
+        "role": "positional",
+        "type": "String"
+      },
+      "evidence": [
+        {
+          "kind": "file",
+          "location": {
+            "line": 152
+          },
+          "source": "crates/heft-agent/src/cli.rs"
+        }
+      ],
+      "id": "heft-agent changes::<to>",
+      "kind": "column",
+      "label": "<to>"
+    },
+    {
+      "data": {
+        "role": "subcommand",
+        "type": "Compare a baseline with a saved ID; defaults to latest saved disk or live CPU/RAM"
+      },
+      "id": "heft-agent::changes",
+      "kind": "column",
+      "label": "changes"
+    }
+  ],
+  "relationships": [
+    {
+      "data": {},
+      "from": "heft-agent changes",
+      "id": "contains:heft-agent changes::--focus",
+      "kind": "contains",
+      "to": "heft-agent changes::--focus"
+    },
+    {
+      "data": {},
+      "from": "heft-agent changes",
+      "id": "contains:heft-agent changes::--json",
+      "kind": "contains",
+      "to": "heft-agent changes::--json"
+    },
+    {
+      "data": {},
+      "from": "heft-agent changes",
+      "id": "contains:heft-agent changes::--lens-route",
+      "kind": "contains",
+      "to": "heft-agent changes::--lens-route"
+    },
+    {
+      "data": {},
+      "from": "heft-agent changes",
+      "id": "contains:heft-agent changes::--metric",
+      "kind": "contains",
+      "to": "heft-agent changes::--metric"
+    },
+    {
+      "data": {},
+      "from": "heft-agent changes",
+      "id": "contains:heft-agent changes::--resource",
+      "kind": "contains",
+      "to": "heft-agent changes::--resource"
+    },
+    {
+      "data": {},
+      "from": "heft-agent changes",
+      "id": "contains:heft-agent changes::--store-dir",
+      "kind": "contains",
+      "to": "heft-agent changes::--store-dir"
+    },
+    {
+      "data": {},
+      "from": "heft-agent changes",
+      "id": "contains:heft-agent changes::--top",
+      "kind": "contains",
+      "to": "heft-agent changes::--top"
+    },
+    {
+      "data": {},
+      "from": "heft-agent changes",
+      "id": "contains:heft-agent changes::<from>",
+      "kind": "contains",
+      "to": "heft-agent changes::<from>"
+    },
+    {
+      "data": {},
+      "from": "heft-agent changes",
+      "id": "contains:heft-agent changes::<to>",
+      "kind": "contains",
+      "to": "heft-agent changes::<to>"
+    },
+    {
+      "data": {},
+      "from": "heft-agent",
+      "id": "contains:heft-agent::changes",
+      "kind": "contains",
+      "to": "heft-agent::changes"
+    },
+    {
+      "data": {
+        "columns": ["changes"]
+      },
+      "from": "heft-agent",
+      "id": "heft-agent::changes->heft-agent changes",
+      "kind": "relation",
+      "to": "heft-agent changes"
+    }
+  ]
+}
