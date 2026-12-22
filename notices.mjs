@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 const source = '.cache/archify/archify/'
-const target = 'dist/THIRD_PARTY_NOTICES.txt'
+const target = (process.argv[2] ?? 'dist') + '/THIRD_PARTY_NOTICES.txt'
 const notes = [
   readFileSync(target, 'utf8'),
-  'Archify: adapted sequence SVG renderer and template styles for the browser. CLI tools omitted.',
+  'Archify: adapted SVG renderer and template styles for the browser. CLI tools omitted.',
   ...[
     'NOTICE',
     'LICENSE',

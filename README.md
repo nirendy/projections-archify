@@ -1,6 +1,6 @@
 # Projections × Archify
 
-A native [GitHub Next Projections](https://github.com/githubnext/projections) 0.9.0 sequence renderer using [Archify](https://github.com/tt-a1i/archify) 3.4.0. No server or LLM. Experimental, not affiliated with either project.
+A native [GitHub Next Projections](https://github.com/githubnext/projections) 0.9.0 renderer for sequences, dependency graphs and hierarchical data using [Archify](https://github.com/tt-a1i/archify) 3.4.0. No server or LLM. Experimental, not affiliated with either project.
 
 ![Heft remote disk scan, rendered by Projections](examples/heft.png)
 
@@ -25,6 +25,20 @@ node review.mjs /tmp/comparison.json /tmp/review.html 'Heft · Remote disk scan 
 
 The self-contained page opens on **Changes**. Click a summary item to locate the arrow or participant; Before and After show the corresponding snapshots. Green +, amber ~ and rose − indicate added, modified and removed. The review uses stable IDs and Projections’ default one-to-one comparison. It does not infer behavior from unmodeled code edits. When the extractor itself is new, unchanged source behavior is not reported as added. Heft publishes this page separately from the default GitHub Next artifact.
 
+## Graph, file and type projections
+
+Use `graph-dist/` as a shared renderer bundle for `architecture/v0`, `database/v0`, `dag/v0` and `treemap/v0`. For example, Heft puts it in `.github/projections/heft-boundaries/renderer` once and references that same directory in all eleven graph definitions. The existing extractors and rules stay in place. Keep `dist/` for the ordered sequence schema.
+
+The graph viewer uses Archify’s architecture compiler for jobs and small dependency neighborhoods, and its tree compiler for folders, types, fields, exports and large fan-outs. Use the section selector to switch between owners. The source map is a hierarchy with line counts, not a size-weighted treemap. Reference leaves describe outgoing relationships rather than ownership. Select items to inspect the full extracted data, including old and new values on changed items. **Find a change** jumps to the relevant section.
+
+For a standalone Before / Changes / After page with no browser network access, use the prebuilt graph bundle (no Archify installation needed):
+
+```sh
+node graph-review.mjs comparison.json graph.html
+```
+
+The input is a saved Projections comparison. Heft uses a separate publisher for GitHub PR artifacts; the official Projections integration still publishes its own built-in views.
+
 ## Reuse
 
 Copy `dist/` including notices to `.github/projections/<id>/renderer/` and set the definition's `renderer` to `{"bundle":".github/projections/<id>/renderer"}`. Provide a graph like [this fixture](examples/heft.json): entities are participants with `label` and `data: {order, type, sublabel}`; relationships are messages with `from`, `to`, and `data: {order, phase, variant, label}`. Use unique integer orders per collection. A dependency graph without message order isn't a sequence.
@@ -40,7 +54,7 @@ npm run build
 npm test
 ```
 
-`setup.sh` fetches a pinned Archify commit. `bundle.mjs` isolates its synchronous SVG path, excludes Node CLI operations, uses English messages and extracts theme styles. Updating Archify may require adapting these build steps. Tests check SVG parity against the original renderer. Copy the rebuilt `dist/` to consuming projects after reviewing changes.
+`setup.sh` fetches a pinned Archify commit. `bundle.mjs` isolates its synchronous SVG paths, excludes Node CLI operations, uses English messages and extracts theme styles. Updating Archify may require adapting these build steps. Tests check SVG parity against the original renderer. Copy the rebuilt `dist/` and `graph-dist/` to consuming projects after reviewing changes.
 
 For the standalone Archify viewer instead of the Projections shell:
 

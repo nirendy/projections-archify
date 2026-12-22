@@ -122,3 +122,43 @@ test('removed participants and their original messages remain visible in Changes
     /data-change="removed"/,
   )
 })
+
+import { pages, reviewGraph } from './graph.mjs'
+for (const [schema, kind, other, link] of [
+  ['dag/v0', 'trigger', 'job', 'triggers'],
+  ['architecture/v0', 'request', 'event', 'emits'],
+  ['database/v0', 'table', 'column', 'contains'],
+  ['treemap/v0', 'folder', 'file', 'contains'],
+]) {
+  test(`${schema} draws both endpoints and preserves removed items`, () => {
+    const a = { id: 'a', label: 'Source', kind, data: {} }
+    const b = {
+      id: 'b',
+      label: 'Target',
+      kind: other,
+      data: { type: 'String', value: 35 },
+    }
+    const edge = { id: 'ab', from: 'a', to: 'b', kind: link, data: {} }
+    const before = { entities: [a, b], relationships: [edge], schema }
+    const after = { entities: [a], relationships: [], schema }
+    const changes = [
+      ['entities', 'b'],
+      ['relationships', 'ab'],
+    ].map(([collection, id]) => ({
+      collection,
+      id,
+      status: 'removed',
+      before: [id],
+      after: [],
+    }))
+    const views = pages(reviewGraph(before, after, changes))
+    assert.deepEqual(
+      new Set(views.flatMap((v) => v.items.map((x) => x.id))),
+      new Set(['a', 'b', 'ab']),
+    )
+    const svg = views.find((v) => v.items.some((x) => x.id === 'ab')).draw()
+    assert.match(svg, /data-change="removed"/)
+    assert.match(svg, /Target/)
+    assert.equal(before.entities[1].change, undefined)
+  })
+}
