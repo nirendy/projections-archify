@@ -8,7 +8,7 @@ import { compare, sequence } from './timeline.ts'
 import { drawSvg, mount } from '../review/surface.ts'
 import { comparisonSchema, extraction } from '../review/comparison.ts'
 import '../.cache/archify.css'
-import '../style.css'
+import '../review/surface.css'
 
 function start() {
   const root = document.createElement('main')

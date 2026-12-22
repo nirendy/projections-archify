@@ -18,14 +18,16 @@
     "dompurify": "^3.5.2"
   },
   "scripts": {
-    "build": "node archify/build.mjs && vite build && node archify/notices.mjs && vite build --mode graph --outDir graph-dist && node archify/notices.mjs graph-dist",
+    "build": "node archify/build.mjs && node archify/package.mjs",
     "test": "node --test checks/review.test.mjs",
     "setup": "bash setup.sh",
     "lint": "oxlint --deny-warnings . && prettier --check .",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run lint && npm run typecheck && npm run build && npm test && node checks/artifacts.mjs && git diff --exit-code --stat -- dist graph-dist"
+    "verify": "node checks/source-only.mjs && npm run lint && npm run typecheck && npm run build && npm test && node checks/artifacts.mjs && git diff --exit-code --stat"
   },
   "engines": {
     "node": ">=24"
-  }
+  },
+  "description": "Interactive Archify diagrams for GitHub Next Projections comparisons",
+  "repository": "github:nirendy/projections-archify"
 }
