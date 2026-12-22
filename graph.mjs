@@ -154,7 +154,7 @@ export function pages(graph) {
       draw() {
         if (
           schema === 'architecture/v0' &&
-          edges.length &&
+          edges.some((edge) => edge.kind !== 'contains') &&
           edges.length <= 6 &&
           new Set(items.filter((x) => !x.from).map((x) => x.id)).size ===
             edges.length + 1

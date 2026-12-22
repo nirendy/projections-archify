@@ -46,12 +46,9 @@ main {
   border-radius: 14px;
 }
 main svg {
-  min-width: 680px;
+  min-width: 0;
   max-width: 1100px;
   margin: auto;
-}
-main svg[data-tree-ui] {
-  max-width: 820px;
 }
 details {
   margin: 10px 16px;

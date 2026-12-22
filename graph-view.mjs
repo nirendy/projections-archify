@@ -25,7 +25,10 @@ const header = element('header'),
   caption = element('summary', 'Select a node to inspect its data')
 info.append(caption, fields)
 container.append(header, nav, panel, info)
-document.body.replaceChildren(container)
+// Embedded hosts can put our <style> elements in the body. Mount only into
+// the SDK placeholder so the host document and its stylesheets survive.
+const mount = document.getElementById('root') ?? document.body
+mount.append(container)
 let doc, views, client, active, key, chosen, selected, previous, cancel
 function init(payload) {
   doc = payload
@@ -123,7 +126,14 @@ function show(view) {
   const initial = chosen
     ? active.findIndex((p) => p.label === chosen)
     : active.findIndex((p) => p.items.some((i) => i.change))
-  draw(Math.max(0, initial))
+  // Start on the request module rather than a standalone version constant.
+  const requests = active.findIndex(
+    (page) =>
+      page.owner?.kind === 'module' &&
+      page.items.some((item) => item.kind === 'request'),
+  )
+  const connected = active.findIndex((page) => page.items.length > 1)
+  draw([initial, requests, connected, 0].find((index) => index >= 0))
 }
 const idOf = (el) => el.dataset.nodeId ?? el.dataset.edgeId
 function draw(index) {
@@ -148,6 +158,13 @@ function draw(index) {
     item.dataset.entityId = link?.kind === 'contains' ? link.to : id
     item.setAttribute('tabindex', doc.selectable === false ? '-1' : '0')
     item.setAttribute('role', 'button')
+  }
+  // Keep narrow or shallow graphs readable without zooming a single card to fill the frame.
+  const drawing = panel.querySelector('svg')
+  if (drawing) {
+    const { width, height } = drawing.viewBox.baseVal
+    const scale = Math.max(1, Math.min(1.6, 580 / height))
+    drawing.style.maxWidth = `${Math.round(width * scale)}px`
   }
   panel.scrollTop = 0
   panel.scrollLeft = 0
