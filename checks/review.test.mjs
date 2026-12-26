@@ -153,14 +153,15 @@ for (const [schema, kind, other, link] of [
       before: [id],
       after: [],
     }))
-    const views = sections(reviewGraph(before, after, changes))
+    const graph = reviewGraph(before, after, changes)
+    const views = sections(graph)
     assert.deepEqual(
       new Set(views.flatMap((v) => v.items.map((x) => x.id))),
       new Set(['a', 'b', 'ab']),
     )
-    const svg = drawSection(
+    const { svg } = drawSection(
       views.find((v) => v.items.some((x) => x.id === 'ab')),
-      schema,
+      graph,
     )
     assert.match(svg, /data-change="removed"/)
     assert.match(svg, /Target/)
