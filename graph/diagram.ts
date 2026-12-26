@@ -214,11 +214,10 @@ function architecture(graph: Graph) {
       change: item.change,
     })),
   }
+  const compile = (placementStrategy?: 'ordered-banks') =>
+    compileArchitecture(input, { discoverFixes: false, placementStrategy })
   const plan =
-    compileArchitecture(input, {
-      discoverFixes: false,
-      placementStrategy: 'ordered-banks',
-    }) ?? compileArchitecture(input, { discoverFixes: false })
+    connections.length > 8 ? (compile('ordered-banks') ?? compile()) : compile()
   plan?.validateArchitecture()
   return plan?.renderSvg()
 }
