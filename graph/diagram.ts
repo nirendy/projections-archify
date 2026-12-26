@@ -4,6 +4,7 @@ import {
   compileClass,
 } from '../.cache/graphs.js'
 import type { Entity, Mark, Graph } from '../review/comparison.ts'
+import { containment } from './sections.ts'
 import type { Section, Group, View } from './sections.ts'
 
 type Card = { id: string; label: string; sublabel?: string; change?: Mark }
@@ -43,9 +44,7 @@ function group({ owner, links }: Group) {
   )
 }
 function hierarchy({ label, graph }: View, whole: Graph) {
-  const parent = new Map<string, string>()
-  for (const edge of whole.relationships)
-    if (edge.kind === 'contains') parent.set(edge.to, edge.from)
+  const { parent } = containment(whole)
   const totals = new Map<string, number>()
   for (const item of whole.entities)
     if (typeof item.data?.value === 'number' && item.change !== 'removed')
@@ -111,12 +110,8 @@ function tree(root: Card, nodes: (Card & { parent: string })[]) {
   ).renderSvg()
 }
 function classes(graph: Graph, members: Map<string, string[]>) {
-  const owner = new Map<string, string>()
-  for (const edge of graph.relationships)
-    if (edge.kind === 'contains') {
-      owner.set(edge.to, edge.from)
-      members.set(edge.from, [...(members.get(edge.from) ?? []), edge.to])
-    }
+  const { parent: owner, children } = containment(graph)
+  for (const [id, fields] of children) members.set(id, fields)
   const find = new Map(graph.entities.map((item) => [item.id, item]))
   const types = graph.entities
     .filter((item) => !owner.has(item.id))
@@ -166,7 +161,8 @@ function classes(graph: Graph, members: Map<string, string[]>) {
   plan.validateClassDiagram()
   return { svg: plan.renderSvg(), members }
 }
-function architecture({ entities, relationships }: Graph) {
+function architecture(graph: Graph) {
+  const { entities, relationships } = graph
   const types: Record<string, string> = {
     job: 'backend',
     trigger: 'external',
@@ -176,10 +172,7 @@ function architecture({ entities, relationships }: Graph) {
     contract: 'database',
     module: 'cloud',
   }
-  const wraps = new Map<string, string[]>()
-  for (const edge of relationships)
-    if (edge.kind === 'contains')
-      wraps.set(edge.from, [...(wraps.get(edge.from) ?? []), edge.to])
+  const { children: wraps } = containment(graph)
   const frame = (item: Entity) =>
     wraps.get(item.id)?.every((id) => !wraps.has(id)) &&
     relationships.every(
