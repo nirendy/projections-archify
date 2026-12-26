@@ -13,13 +13,11 @@ export function explore(graph: Graph) {
     [...graph.entities, ...graph.relationships].map((x) => [x.id, x]),
   )
   const labels = pages.map((page) =>
-    page.kind === 'overview'
-      ? 'Overview'
-      : page.kind === 'workflow'
-        ? 'Workflow'
-        : graph.schema === 'treemap/v0'
-          ? page.owner.id
-          : page.owner.label,
+    page.kind === 'graph'
+      ? page.label
+      : graph.schema === 'treemap/v0'
+        ? page.owner.id
+        : page.owner.label,
   )
   const changed = pages.map(
     (page) => page.items.filter((item) => item.change).length,
@@ -28,13 +26,6 @@ export function explore(graph: Graph) {
     const indices = [
       last ? labels.indexOf(last) : -1,
       changed.findIndex((n) => n > 0),
-      pages.findIndex(
-        (p) =>
-          p.kind === 'group' &&
-          p.owner.kind === 'module' &&
-          p.items.some((x) => x.kind === 'request'),
-      ),
-      pages.findIndex((p) => p.items.length > 1),
     ]
     return indices.find((i) => i >= 0) ?? 0
   }
@@ -62,12 +53,19 @@ export function explore(graph: Graph) {
         ? page.links.map(({ edge }) => [edge.id, edge])
         : [],
     )
-    for (const el of drawSvg(panel, drawSection(page, graph.schema))) {
+    const { svg, members } = drawSection(page, graph)
+    for (const el of drawSvg(panel, svg)) {
       const id = el.dataset.nodeId ?? el.dataset.edgeId
       if (!id || !ids.has(id)) continue
       const edge = links.get(id)
       el.dataset.entityId = edge?.kind === 'contains' ? edge.to : id
       if (edge) el.dataset.targetId = edge.to
+      const rows = el.querySelectorAll<SVGElement>(
+        '[data-class-member]:not([data-class-continuation])',
+      )
+      members.get(id)?.forEach((member, i) => {
+        if (rows[i]) rows[i].dataset.entityId = member
+      })
       el.setAttribute('role', selectable ? 'button' : 'img')
       el.tabIndex = selectable ? 0 : -1
     }

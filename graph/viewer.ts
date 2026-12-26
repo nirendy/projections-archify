@@ -13,8 +13,8 @@ import type { Graph, Item, Change } from '../review/comparison.ts'
 import { mount } from '../review/surface.ts'
 import { explore } from './explore.ts'
 import '../.cache/archify.css'
-import '../style.css'
-import '../graph.css'
+import '../review/surface.css'
+import './viewer.css'
 
 type Review =
   | { kind: 'snapshot'; after: Graph }
