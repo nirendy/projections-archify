@@ -44,11 +44,12 @@ Open `/tmp/review.html` locally or publish it as a GitHub `embedded_html` PR art
 
 The `Verify` workflow also publishes a ZIP for each successful build. Extract it or use the local build. Each renderer contains an HTML entry, a manifest and third-party notices. Keep all three together.
 
-| Bundle           | Input                            | View                                           |
-| ---------------- | -------------------------------- | ---------------------------------------------- |
-| `dist/sequence/` | `graph/v0` with ordered messages | Sequence, including removed arrows             |
-| `dist/graph/`    | `architecture/v0`, `dag/v0`      | Dependencies and workflow jobs                 |
-| `dist/graph/`    | `database/v0`, `treemap/v0`      | Fields, exports, commands and file hierarchies |
+| Bundle           | Input                            | View                                         |
+| ---------------- | -------------------------------- | -------------------------------------------- |
+| `dist/sequence/` | `graph/v0` with ordered messages | Sequence, including removed arrows           |
+| `dist/graph/`    | `architecture/v0`, `dag/v0`      | Dependencies and workflow jobs               |
+| `dist/graph/`    | `database/v0`                    | Types with fields and relations, or commands |
+| `dist/graph/`    | `treemap/v0`                     | File hierarchies with sizes                  |
 
 Copy the chosen directory into an ignored path such as `.github/projections/my-view/renderer/` and set `renderer.bundle` to that repository-relative path. Projections 0.9 does not read ignored bundles from Git revisions. Supply them explicitly when exporting a saved document:
 
@@ -62,7 +63,9 @@ projections show --from /tmp/snapshot.json --projections .github/projections \
 
 - [Sequences](examples/heft.json) need unique integer `data.order` values within participants and messages. The extractor supplies causal order. A dependency graph alone cannot establish it.
 - Command tables declare `data.role: command`. Their columns identify subcommands, positional arguments or options and carry structured occurrence rules. See the [command fixture](checks/fixtures/heft-cli.json).
-- Large graphs are grouped by owner. Use the section selector or **Find a change**. The file view is a hierarchy with line counts, not a size-weighted treemap.
+- The first section shows the whole graph, or in **Changes** each changed item with its direct relationships. Every other section shows one owner with everything it relates to. Use the section selector or **Find a change**.
+- Tables become class-style types whose rows are their columns. Containers without other relationships become frames.
+- The file view is a hierarchy with totals and shares of the whole, not a size-weighted treemap. Use the built-in treemap when area matters.
 
 Only facts present in the extraction can be compared. Changes require stable IDs and one-to-one correspondence. The native viewer supports diff, side-by-side and swipe, not animated comparisons. Its strict design audit still flags some Archify styling, spacing and selection conventions.
 

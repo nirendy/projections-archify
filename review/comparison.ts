@@ -22,6 +22,8 @@ export function reviewGraph(
     const item = items.get(id)
     if (!item) throw Error(`Unknown ${change.collection} ID: ${id}`)
     item.change = change.status
+    if (change.status === 'modified')
+      item.was = before[change.collection].find((x) => x.id === id)?.data
   }
   return {
     schema: after.schema,
@@ -105,8 +107,9 @@ const documentSchema = z.object({
 })
 export type Change = z.infer<typeof change>
 export type Mark = Change['status']
-export type Entity = z.infer<typeof entity> & { change?: Mark }
-export type Relationship = z.infer<typeof edge> & { change?: Mark }
+type Review = { change?: Mark; was?: Record<string, unknown> }
+export type Entity = z.infer<typeof entity> & Review
+export type Relationship = z.infer<typeof edge> & Review
 export type Item = Entity | Relationship
 export type Graph = {
   schema: z.infer<typeof extraction>['schema']

@@ -19,7 +19,8 @@ main svg {
   cursor: pointer;
   transition: opacity 0.15s;
 }
-main:has([aria-pressed='true']) [data-entity-id][aria-pressed='false'] {
+main:has([aria-pressed='true'])
+  [data-entity-id][aria-pressed='false']:not(:has([aria-pressed='true'])) {
   opacity: 0.38;
 }
 [data-entity-id]:is(:hover, :focus-visible, [aria-pressed='true']) {
