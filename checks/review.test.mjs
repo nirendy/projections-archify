@@ -123,7 +123,7 @@ test('removed participants and their original messages remain visible in Changes
   )
 })
 
-import { sections } from '../graph/sections.ts'
+import { sections, containment } from '../graph/sections.ts'
 import { drawSection } from '../graph/diagram.ts'
 import { reviewGraph } from '../review/comparison.ts'
 for (const [schema, kind, other, link] of [
@@ -153,17 +153,62 @@ for (const [schema, kind, other, link] of [
       before: [id],
       after: [],
     }))
-    const views = sections(reviewGraph(before, after, changes))
+    const graph = reviewGraph(before, after, changes)
+    const views = sections(graph)
     assert.deepEqual(
       new Set(views.flatMap((v) => v.items.map((x) => x.id))),
       new Set(['a', 'b', 'ab']),
     )
-    const svg = drawSection(
+    const { svg } = drawSection(
       views.find((v) => v.items.some((x) => x.id === 'ab')),
-      schema,
+      graph,
     )
     assert.match(svg, /data-change="removed"/)
     assert.match(svg, /Target/)
     assert.equal(before.entities[1].change, undefined)
   })
 }
+test('reversed containment keeps current owners without cycling', () => {
+  const tree = (from, to) => ({
+    schema: 'treemap/v0',
+    entities: ['a', 'b', 'f'].map((id) => ({ id, label: id, kind: 'folder' })),
+    relationships: [
+      { id: from + to, from, to, kind: 'contains' },
+      { id: to + 'f', from: to, to: 'f', kind: 'contains' },
+    ],
+  })
+  const before = tree('a', 'b'),
+    after = tree('b', 'a')
+  const graph = reviewGraph(before, after, [
+    ...['ab', 'bf'].map((id) => ({
+      collection: 'relationships',
+      status: 'removed',
+      before: [id],
+      after: [],
+    })),
+    ...['ba', 'af'].map((id) => ({
+      collection: 'relationships',
+      status: 'added',
+      before: [],
+      after: [id],
+    })),
+  ])
+  const [changes] = sections(graph)
+  assert.deepEqual(
+    [...containment(graph).parent],
+    [
+      ['a', 'b'],
+      ['f', 'a'],
+    ],
+  )
+  assert.deepEqual(changes.items.map((x) => x.id).sort(), [
+    'a',
+    'ab',
+    'af',
+    'b',
+    'ba',
+    'bf',
+    'f',
+  ])
+  assert.match(drawSection(changes, graph).svg, /data-node-id="f"/)
+})
