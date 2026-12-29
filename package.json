@@ -7,6 +7,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "tsc-rs": "0.9.1",
     "@types/node": "^24.19.5",
     "oxlint": "^1.50.0",
     "playwright-core": "^1.66.1",
@@ -22,8 +23,9 @@
     "test": "node --test checks/review.test.mjs",
     "setup": "bash setup.sh",
     "lint": "oxlint --deny-warnings . && prettier --check .",
-    "typecheck": "tsc --noEmit",
-    "verify": "node checks/source-only.mjs && npm run lint && npm run typecheck && npm run build && npm test && node checks/artifacts.mjs && git diff --exit-code --stat"
+    "typecheck": "tsc-rs --noEmit",
+    "typecheck:official": "tsc --noEmit",
+    "verify": "node checks/source-only.mjs && npm run lint && npm run ${TYPECHECK_SCRIPT:-typecheck} && npm run build && npm test && node checks/artifacts.mjs && git diff --exit-code --stat"
   },
   "engines": {
     "node": ">=24"
